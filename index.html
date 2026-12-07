@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="运营致远·共生兴村——2026 农文旅融合高质量发展学术研讨会 · 会场接待第一人称实训">
+<title>运营致远·共生兴村 · 会场接待实训</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='18' fill='%2312305C'/%3E%3Crect x='20' y='20' width='80' height='80' fill='none' stroke='%23FFFFFF' stroke-width='7.2'/%3E%3Cpath d='M60 20v70' stroke='%23FFFFFF' stroke-width='7.2' fill='none'/%3E%3Cpath d='M20 60h84q10 0 14-12' stroke='%23FFFFFF' stroke-width='7.2' fill='none'/%3E%3Cpath d='M81 67h19v33H67V81z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 场景层：Canvas 2D 第一人称会场，由 js/scene.js 接管 -->
+<canvas id="scene-canvas" width="1280" height="720" aria-hidden="true"></canvas>
+
+<!-- 唯一挂载点：开场页 / HUD / 台词框 / 选项卡 / 反馈 / 成就墙 / 结算页 全部由 js/ui.js 渲染 -->
+<div id="app"></div>
+
+<noscript>
+  <div class="noscript">
+    <h1>需要开启 JavaScript</h1>
+    <p>本实训的全部界面由脚本生成。请在浏览器设置中允许本页运行脚本，然后刷新页面。</p>
+    <p class="noscript-note">运营致远·共生兴村——2026 农文旅融合高质量发展学术研讨会 · 会场接待组</p>
+  </div>
+</noscript>
+
+<!-- 按 05 号文档 §2 固定顺序引入，均为普通脚本（非 module），最后一只自带 DOMContentLoaded 兜底 -->
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/report.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/interact.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
