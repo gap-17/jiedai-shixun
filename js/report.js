@@ -958,6 +958,10 @@
     var panel = st.panel;
     if (!panel) return;
     var hide = !!(s && (s.phase === 'ended' || s.phase === 'idle'));
+    // 只在状态真的翻转时写 class：外部可能用 MutationObserver 观察 class，
+    // 无脑 add/remove 会形成「改 class → 回调 → 再改 class」的自激循环。
+    if (st.hiddenByLayer === hide) return;
+    st.hiddenByLayer = hide;
     if (hide) panel.classList.add('is-hidden-by-layer');
     else panel.classList.remove('is-hidden-by-layer');
   }

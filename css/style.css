@@ -456,6 +456,7 @@ img { max-width: 100%; }
 
 .btn-start,
 .btn-menu,
+.btn-gallery,
 .btn-desk,
 .btn-wall,
 .btn-wall-close,
@@ -487,6 +488,7 @@ img { max-width: 100%; }
 
 .btn-start:hover,
 .btn-menu:hover,
+.btn-gallery:hover,
 .btn-desk:hover,
 .btn-wall:hover,
 .btn-wall-close:hover,
@@ -496,6 +498,7 @@ img { max-width: 100%; }
 
 .btn-start:active,
 .btn-menu:active,
+.btn-gallery:active,
 .btn-desk:active,
 .btn-wall:active,
 .btn-wall-close:active,
@@ -505,6 +508,7 @@ img { max-width: 100%; }
 
 .btn-start:focus-visible,
 .btn-menu:focus-visible,
+.btn-gallery:focus-visible,
 .btn-desk:focus-visible,
 .btn-wall:focus-visible,
 .btn-wall-close:focus-visible,
@@ -519,9 +523,11 @@ img { max-width: 100%; }
 .btn-restart:hover { background: var(--mid); border-color: var(--mid); color: var(--white); }
 
 .btn-menu,
+.btn-gallery,
 .btn-wall-close { padding: 6px 12px; font-size: 13px; line-height: 18px; color: var(--gray); }
 
 .btn-menu:hover,
+.btn-gallery:hover,
 .btn-wall-close:hover { color: var(--white); }
 
 .continue {
@@ -682,6 +688,7 @@ img { max-width: 100%; }
 /* ------------------------------------------------------------ 17. 成就墙 */
 
 .layer.wall {
+  z-index: 25; /* 与 .layer.summary 同级：盖过成就弹窗(20)与右上角面板(3) */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -742,6 +749,9 @@ img { max-width: 100%; }
 /* ------------------------------------------------------------ 18. 结算页 */
 
 .layer.summary {
+  /* 结算页与成就墙必须盖住成就弹窗（.ach-toasts z-index:20）与右上角面板（.rp-layer z-index:3），
+     否则弹窗会压在雷达图标题上 */
+  z-index: 25;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -751,14 +761,19 @@ img { max-width: 100%; }
   overflow-y: auto;
 }
 
-.summary-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(720px, 100%); }
+.summary-inner { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(860px, 100%); }
 
-.rank { font-size: 64px; font-weight: 600; line-height: 72px; letter-spacing: 0.04em; color: var(--white); }
+/* 结算页里的雷达图宿主：吃掉 report.js 的 .rp-radar 并居中 */
+.summary-radar-host { display: flex; justify-content: center; width: min(520px, 100%); }
+.summary-radar-host:empty { display: none; }
+.summary-radar-host .rp-radar { width: 100%; }
+
+.rank { font-size: 52px; font-weight: 600; line-height: 56px; letter-spacing: 0.04em; color: var(--white); }
 
 .rank[data-rank="B"],
 .rank[data-rank="C"] { color: var(--gray); }
 
-.rank-score { font-size: 28px; font-weight: 600; line-height: 32px; color: var(--mid); font-variant-numeric: tabular-nums; }
+.rank-score { font-size: 22px; font-weight: 600; line-height: 26px; color: var(--mid); font-variant-numeric: tabular-nums; }
 
 .stats {
   display: flex;

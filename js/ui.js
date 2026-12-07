@@ -28,6 +28,8 @@
     wall: '成就墙',
     desk: '呼叫总值班台',
     menu: '设置',
+    gallery: '会场实录',
+    venue: '三维会场',
     unknown: '？？？',
     correct: '处置得当',
     plausible: '差一步',
@@ -323,11 +325,19 @@
     var right = mk('div', 'hud-right');
     M.el.hudScore = mk('span', 'hud-score');
     M.el.hudPost = mk('span', 'hud-post');
+    M.el.btnGallery = mk('button', 'btn-gallery', TEXT.gallery);
+    M.el.btnGallery.type = 'button';
+    M.el.btnGallery.addEventListener('click', onGallery);
+    M.el.btnVenue = mk('button', 'btn-gallery btn-venue', TEXT.venue);
+    M.el.btnVenue.type = 'button';
+    M.el.btnVenue.addEventListener('click', onVenue);
     M.el.btnMenu = mk('button', 'btn-menu', TEXT.menu);
     M.el.btnMenu.type = 'button';
     M.el.btnMenu.addEventListener('click', openMenu);
     right.appendChild(M.el.hudScore);
     right.appendChild(M.el.hudPost);
+    right.appendChild(M.el.btnGallery);
+    right.appendChild(M.el.btnVenue);
     right.appendChild(M.el.btnMenu);
 
     hud.appendChild(left);
@@ -504,8 +514,12 @@
     actions.appendChild(M.el.btnRestart);
     actions.appendChild(M.el.btnWallFromSummary);
 
+    /* 雷达图宿主：紧跟评级之后、分项明细之前，保证首屏就能看到五项能力图 */
+    M.el.radarHost = mk('div', 'summary-radar-host');
+
     inner.appendChild(M.el.rank);
     inner.appendChild(M.el.rankScore);
+    inner.appendChild(M.el.radarHost);
     inner.appendChild(M.el.stats);
     inner.appendChild(M.el.summaryAch);
     inner.appendChild(actions);
@@ -929,7 +943,9 @@
       return;
     }
 
-    var scene = findSceneDef(st.sceneId);
+    /* 追加卡（S2X/S3X/S4X/S5X）阶段：优先按 bonusId 取步骤表，否则会一直渲染宿主场次的第 0 步，
+       表现为「答完点继续原地打转」的死循环 */
+    var scene = findSceneDef(st.bonusId || st.sceneId);
     if (!scene) {
       if (M.screen !== 'wall') showIntro();
       return;
@@ -1155,6 +1171,20 @@
     if (M.el.wallClose && M.el.wallClose.focus) M.el.wallClose.focus();
   }
 
+  /* 会场实录：把作业二的方案实景图集接到 HUD 上，随时可查 */
+  function onVenue() {
+    var V = window.Venue3D;
+    if (!V || typeof V.open !== 'function') return;
+    V.open();
+  }
+
+  function onGallery() {
+    var G = window.GalleryUI;
+    if (!G || typeof G.open !== 'function') return;
+    var st = call('state', []) || {};
+    G.open({ sceneId: st.sceneId || null });
+  }
+
   function closeWall() {
     if (!M.mounted) return;
     showOnly(M.baseScreen || 'game');
@@ -1252,6 +1282,12 @@
     });
 
     showOnly('summary');
+
+    /* 把五项能力雷达图嵌进结算页（report.js 已把 SVG 建好，这里只负责换挂载点） */
+    var R = window.Report;
+    if (R && typeof R.showRadar === 'function' && M.el.radarHost) {
+      try { R.showRadar({ state: st, container: M.el.radarHost }); } catch (e2) { /* 图异常不影响结算 */ }
+    }
   }
 
   /* ==========================================================================

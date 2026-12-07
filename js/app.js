@@ -152,6 +152,21 @@
   function onKeyDown(e) {
     if (isTypingTarget(e.target)) return;
     var k = e.key;
+
+    /* T：打开「三维会场」（作业二 three.js 实时场景） */
+    if (k === 't' || k === 'T') {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (openVenue3D()) e.preventDefault();
+      return;
+    }
+
+    /* G：随时打开「会场实录」图集（作业二方案实景图） */
+    if (k === 'g' || k === 'G') {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (openGallery()) e.preventDefault();
+      return;
+    }
+
     if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'a' && k !== 'A' && k !== 'd' && k !== 'D'
       && k !== '3' && k !== '4') return;
 
@@ -274,6 +289,10 @@
     if (!app || typeof window.MutationObserver !== 'function') return;
     var seen = { summary: false, wall: false };
     var mo = new window.MutationObserver(function () {
+      // 关键：观察者的回调绝不能回写自己正在观察的子树。
+      // 面板（.rp-layer）也挂在 #app 下，回调里若再调 syncReport → Report.update 改面板 class，
+      // 就会立刻再次命中本观察者，形成无限自激循环把主线程钉死（实测点击一次阻塞 30–60 秒）。
+      // 因此这里只读取模态层的状态，写操作一律交给显隐的发起方。
       var sum = app.querySelector('.layer.summary');
       var wall = app.querySelector('.layer.wall');
       [['summary', sum], ['wall', wall]].forEach(function (pair) {
@@ -284,7 +303,6 @@
         seen[key] = vis;
         reportLayer(vis);
       });
-      syncReport();
     });
     try { mo.observe(app, { attributes: true, subtree: true, attributeFilter: ['class', 'hidden'] }); } catch (e) { /* 忽略 */ }
   }
@@ -323,6 +341,44 @@
     APP.interactReady = true;
   }
 
+  /* 会场实录：作业二的方案实景图集，HUD「会场实录」按钮与 G 键共用 */
+  function initGallery() {
+    var G = window.GalleryUI;
+    if (!hasApi(G, 'mount')) return;
+    try {
+      G.mount({ game: window.Game });
+      APP.galleryReady = true;
+    } catch (e) {
+      if (window.console) window.console.warn('[app] GalleryUI.mount 失败', e);
+    }
+  }
+
+  function initVenue3D() {
+    var V = window.Venue3D;
+    if (!hasApi(V, 'mount')) return;
+    try {
+      V.mount({ src: 'assets/3d/index.html' });
+      APP.venueReady = true;
+    } catch (e) {
+      if (window.console) window.console.warn('[app] Venue3D.mount 失败', e);
+    }
+  }
+
+  function openVenue3D() {
+    var V = window.Venue3D;
+    if (!hasApi(V, 'open')) return false;
+    V.open();
+    return true;
+  }
+
+  function openGallery() {
+    var G = window.GalleryUI;
+    if (!hasApi(G, 'open')) return false;
+    var st = window.Game && window.Game.state;
+    G.open({ sceneId: (st && st.sceneId) || null });
+    return true;
+  }
+
   /* ------------------------------------------------------------ 启动 */
 
   function boot() {
@@ -353,6 +409,8 @@
 
     initReport();
     initInteract();
+    initGallery();
+    initVenue3D();
     bindGameEvents();
     bindFlags();
     watchModals();
